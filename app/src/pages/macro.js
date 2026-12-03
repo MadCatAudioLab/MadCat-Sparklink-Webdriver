@@ -61,6 +61,7 @@ export default {
 
     // lê todos os macros
     for (let i = 0; i < count; i++) {
+      if (!list.isConnected) return; // tela trocada: para de ler
       const m = { mode: 0, repNum: 1, actions: [] };
       try {
         const md = await run('getMacroMode', () => kb.getMacroMode({ macroId: i }));

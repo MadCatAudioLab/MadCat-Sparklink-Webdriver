@@ -63,6 +63,7 @@ export default {
     // lê performance de todas as teclas
     content.append(h('p', { class: 'muted' }, 'Lendo configurações das teclas…'));
     for (const k of board.keys) {
+      if (!board.el.isConnected) return; // tela trocada (ex.: Fn + número): para de ler
       if (!layer0?.[k.row]?.[k.col]) continue;
       try { perf.set(id(k), await run('getPerformance', () => kb.getPerformance({ row: k.row, col: k.col }))); } catch {}
     }

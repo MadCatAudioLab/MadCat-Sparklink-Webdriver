@@ -57,6 +57,7 @@ for (const ev of ['lightingBase', 'lightingPalette', 'lightingCustom', 'switchCo
 async function onDeviceConfigSwitch(data) {
   if (!store.dev || !data?.key || data.key === store.currentConfig) return;
   store.currentConfig = data.key;
+  log('Perfil trocado no teclado:', data.key);
   await loadLayout();
   renderShell();
   route();
