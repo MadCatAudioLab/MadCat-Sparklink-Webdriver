@@ -26,10 +26,32 @@ Usuário fala português; respostas curtas e em português.
   nome `index-XXXX.js` no log.
 
 ## Situação (2026-12-03)
-Funciona no MK60: trocar teclas, luzes, avisos do teclado (Fn+1/2 troca perfil; Fn de luz manda
-OpenDown → OpenUp → Open → Close). Na conexão é obrigatório chamar `getDoubleLighting()`, senão o SDK
-decodifica os avisos de luz como liga/desliga simples.
+Funciona no MK60 (testado pelo usuário): trocar teclas, luzes, avisos do teclado (Fn+1/2 troca perfil;
+Fn de luz manda OpenDown → OpenUp → Open → Close, ciclo do teclado: embaixo → em cima → ambos → off).
+Na conexão é obrigatório chamar `getDoubleLighting()`, senão o SDK decodifica os avisos de luz errado.
 
-Próximo (quando o usuário pedir): sub-abas vazias — Performance (Axis, Calibration, Travel Test),
-Advanced Key (SOCD, DKS, MPT, MT, TGL, END, RS), Teclas (Combine), Config (importar/exportar).
+### Direção do projeto
+Foco = **customização de digitação**, inspirada no EPKL (ver `docs/epkl-inspiracao.md`, créditos
+obrigatórios). Performance: usar o que já existe, não mexer. Iluminação: só extras simples
+(cor do Caps Lock via `setLightingCaps`, cor por perfil).
+
+### Já descoberto
+- Keycodes têm estrutura tipo VIA (tabela em `docs/protocolo-hid.md`). **Combine** = `0x1000 | mods<<8 | tecla`
+  (Ctrl=1 Shift=2 Alt=4 Win=8) — confirmado no código do site oficial, falta teste no MK60.
+- Firmware: o oficial baixa o .bin de `api.sparklinkplayjoy.com/api/v1/getKeyboardFirmware`
+  (board_id `00150004`, vid `1ca6`, pid `1504`). Host bloqueado no ambiente cloud; o usuário pode baixar
+  pelo console do site oficial. Decidido: só checagem rápida se ele mandar; .bin nunca no repo público.
+
+### Testes pendentes no MK60 (antes de implementar)
+1. Combine `0x1000|…` grava e funciona; códigos fora da lista (`0x87` tecla `/?` do ABNT2, `0x2221`).
+2. MT aceita camada (`0xF101` Fn1) no "segurar" (base do Tap-or-Mod / Extend no Caps).
+3. Quantas teclas MT/avançadas cabem.
+4. `setLightingCaps({R,G,B})` muda a cor do Caps.
+5. Luz é salva por perfil.
+
+### Próximos passos (quando o usuário pedir)
+Montar os testes acima → tela "Layouts" (Colemak/Colemak-DH/Dvorak + exportar PNG) → preset Extend →
+camadas Numpad/Símbolos e perfil "jogo" → cor do Caps / cor por perfil.
+Pendente também: sub-abas vazias — Performance (Axis, Calibration, Travel Test), Advanced Key
+(SOCD, DKS, MPT, MT, TGL, END, RS), Teclas (Combine), Config (importar/exportar).
 Telas oficiais por rota: connect, config, performance, lighting, customKey, advancedKey, macro, settings.

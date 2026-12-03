@@ -20,7 +20,8 @@ firmware sabe fazer. Coisas que dependem do site aberto não servem para digita�
 - 4 camadas (`Fn0` principal, `Fn1`–`Fn3`), tecla transparente `△`.
 - Keycode de 16 bits com **modificadores embutidos**: byte alto `0x10 | mods` (1=Ctrl 2=Shift 4=Alt 8=Win).
   Ex. do próprio SDK: `0x1807` = Win+D, `0x1329` = Ctrl+Shift+Esc. ⇒ uma tecla pode mandar `Shift+1` (`!`),
-  `Ctrl+Z` etc. sem macro. (Dedução pelos códigos; testar.)
+  `Ctrl+Z` etc. sem macro. Formato `0x1000 | mods<<8 | tecla` confirmado no código da aba Combine do
+  site oficial; falta testar no MK60.
 - Teclas avançadas: **MT** (toque = tecla A, segurar = tecla B), **TGL** (alterna), **DKS** (até 4 ações
   conforme profundidade), **MPT**, **END**, **RS**, **SOCD**, MDS, TURBO.
 - 16 macros (com modos de repetição).
@@ -56,7 +57,7 @@ firmware sabe fazer. Coisas que dependem do site aberto não servem para digita�
   DirectDrive, mas não serve para uso diário. ❌/🟡
 
 ## Proposta de ordem (quando sair do brainstorm)
-1. Testes rápidos no MK60: keycode com modificador (`0x1002|…`), MT com `Fn1` no segurar, limite de MT,
+1. Testes rápidos no MK60 (lista em `CLAUDE.md`): Combine, MT com `Fn1` no segurar, limite de MT,
    `setLightingCaps`, luz por perfil.
 2. Tela **"Layouts"**: presets Colemak / Colemak-DH / Dvorak + visualização + exportar PNG.
 3. Preset **Extend** (Caps ⇒ Fn1 navegação), com variante ToM se o MT permitir.
