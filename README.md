@@ -31,3 +31,10 @@ ex.: `await keyboard.getDevicesInfo()`.
 - Instancia o SDK com `new XDKeyboardV2({ configs: <lista de VID/PID>, usage: 1, usagePage: [65456] })`.
 - Rotas: /connect, /performance, /lighting, /customKey, /advancedKey, /macro, /settings, /handle, /threeD, /voice, /config.
 - Parte da configuração vem criptografada (AES-CBC via WebCrypto), provavelmente perfis/layouts baixados do servidor.
+
+## Teclados testados
+| Teclado | VID:PID | Protocolo | Firmware (appVersion) | PCB | Polling | Status |
+|---|---|---|---|---|---|---|
+| MorkBlade mk60 | 0x1CA6:0x1504 | 1.2.1.0 | 2.0.5.0 | 1-0-0-0 | 8 kHz | conecta e lê infos ✔ (03/12/2026) |
+
+Obs.: protocolo 1.2.x — recursos que exigem ≥ 1.3.1.0 (ex.: iluminação de duas cores) não se aplicam ao MK60.
