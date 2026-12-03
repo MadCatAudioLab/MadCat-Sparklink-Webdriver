@@ -15,6 +15,8 @@ Usuário fala português; respostas curtas e em português.
 - `referencia/` — código do SDK (vendor, vendor-pretty) e docs upstream. Consultar, não editar.
 - `tools/capturar-hid.js` — cola no console (F12) antes de conectar; `hidCapture.save()` baixa o .json.
 - `docs/protocolo-hid.md` — comandos HID observados no site oficial. Ler só quando mexer em protocolo.
+- `docs/epkl-inspiracao.md` — brainstorm de customização de digitação inspirado no EPKL (DreymaR, GPL-3:
+  só ideias, créditos obrigatórios). Foco do projeto = digitação; Performance fica como está.
 
 ## Regras
 - Não publicar/copiar o código do site oficial (v2-dev.xsyd.top): só replicar comportamento e comandos.
