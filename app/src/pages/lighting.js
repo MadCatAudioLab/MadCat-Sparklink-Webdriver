@@ -151,6 +151,13 @@ export default {
       sats.forEach((s, i) => s.set(state.sat['RGB'[i]]));
     }
     await selectArea(0);
-    log('Luz:', area(), state.base);
+
+    // acompanha mudanças feitas no próprio teclado (Fn + teclas de luz)
+    const onEvent = (ev) => {
+      if (ev.type === 'lightingBase' && ev.data?.area === area()) { state.base = { ...state.base, ...ev.data }; render(); }
+      if (ev.type === 'lightingPalette' && ev.data?.staticColors) { state.palette = ev.data.staticColors.map(rgbToHex); render(); }
+    };
+    store.listeners.add(onEvent);
+    return () => store.listeners.delete(onEvent);
   },
 };

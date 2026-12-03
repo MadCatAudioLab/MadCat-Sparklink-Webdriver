@@ -26,7 +26,41 @@ const ALL = [config, ...NAV.map((n) => n.page)];
 // mesma configuração do webdriver oficial: usagePage 0xFFB0, usage 0x01
 const DEMO = new URLSearchParams(location.search).has('demo');
 store.kb = DEMO ? createMock() : new XDKeyboardV2({ configs: deviceFilters, usage: 1, usagePage: [0xffb0] });
+// registra no Log cada comando enviado ao teclado e a resposta
+const QUIET = /^(getPerformance|getKeyLayout|getKeyLayoutStyle|getMacroData|getMacroMode|getConfigName|on|off|getDevices)$/;
+const short = (v) => { try { const t = JSON.stringify(v); return t && t.length > 160 ? t.slice(0, 160) + '…' : t; } catch { return String(v); } };
+const rawKb = store.kb;
+store.kb = new Proxy(rawKb, {
+  get(t, prop) {
+    const v = t[prop];
+    if (typeof v !== 'function' || typeof prop !== 'string') return v;
+    return (...args) => {
+      const r = v.apply(t, args);
+      if (QUIET.test(prop) || !(r instanceof Promise)) return r;
+      log(`→ ${prop} ${args.map(short).join(' ')}`);
+      return r.then((res) => { log(`← ${prop} ${short(res)}`); return res; }, (e) => { log(`✗ ${prop} ${e?.message || e}`); throw e; });
+    };
+  },
+});
 window.keyboard = store.kb; // acesso pelo console (F12) para testes
+
+// avisos que o teclado manda sozinho (ex.: Fn + tecla de luz, troca de perfil no teclado)
+for (const ev of ['lightingBase', 'lightingPalette', 'lightingCustom', 'switchConfig']) {
+  try {
+    rawKb.on?.(ev, (data) => {
+      log(`⇠ teclado: ${ev} ${short(data)}`);
+      if (ev === 'switchConfig') onDeviceConfigSwitch(data);
+      store.emit({ type: ev, data });
+    });
+  } catch {}
+}
+async function onDeviceConfigSwitch(data) {
+  if (!store.dev || !data?.key || data.key === store.currentConfig) return;
+  store.currentConfig = data.key;
+  await loadLayout();
+  renderShell();
+  route();
+}
 
 const app = document.getElementById('app');
 let currentPage = null;
@@ -39,6 +73,7 @@ function renderConnect(msg) {
     h('div', { class: 'connect' },
       h('div', { class: 'brand big' }, 'MadCat', h('span', {}, ' Webdriver')),
       h('p', { class: 'muted' }, 'Funciona no Chrome e no Edge · Windows, Mac e Linux'),
+      h('p', { class: 'muted small' }, 'Feche outras abas com webdriver (inclusive o site oficial) antes de conectar.'),
       !hasHid ? h('p', { class: 'warn' }, 'Este navegador não suporta WebHID.') : null,
       msg ? h('p', { class: 'warn' }, msg) : null,
       h('button', { class: 'big-btn', disabled: !hasHid, onClick: connect }, icon('Usb', 22), 'Conectar'),
@@ -48,7 +83,32 @@ function renderConnect(msg) {
 }
 
 function logBox() {
-  return h('details', { class: 'logbox' }, h('summary', {}, 'Log'), h('pre', { id: 'log' }));
+  return h('details', { class: 'logbox' }, h('summary', {}, 'Log'),
+    h('div', { class: 'row', style: { margin: '8px 0' } },
+      h('button', { class: 'ghost', onClick: diagnose }, 'Diagnóstico'),
+      h('button', { class: 'ghost', onClick: () => navigator.clipboard?.writeText(document.getElementById('log').textContent) }, 'Copiar log')),
+    h('pre', { id: 'log' }));
+}
+
+// teste: lê o brilho, muda, lê de novo e devolve o valor original
+async function diagnose() {
+  const kb = store.kb;
+  if (!store.dev) return log('Conecte o teclado primeiro.');
+  log('==== Diagnóstico ====');
+  log('Dispositivo:', store.dev.productName, 'VID', store.dev.vendorId, 'PID', store.dev.productId, 'coleções', short(store.dev.data?.collections?.map((c) => [c.usagePage, c.usage])));
+  try { log('Protocolo:', short(await kb.getProtocolVersion())); } catch {}
+  try {
+    const p = { area: 'Keyboard', config: 'Base' };
+    const before = await kb.getLightingBase(p);
+    const target = before.luminance > 50 ? 10 : 90;
+    await kb.setLightingBase({ ...p, data: { open: before.open, mode: before.mode, luminance: target, speed: before.speed, direction: before.direction, selectStaticColor: before.selectStaticColor } });
+    const after = await kb.getLightingBase(p);
+    log(after?.luminance === target ? `OK: brilho mudou de ${before.luminance} para ${target} (a luz deve ter mudado agora)` : `FALHOU: pedi brilho ${target}, o teclado ficou em ${after?.luminance}`);
+    await new Promise((r) => setTimeout(r, 1500));
+    await kb.setLightingBase({ ...p, data: { open: before.open, mode: before.mode, luminance: before.luminance, speed: before.speed, direction: before.direction, selectStaticColor: before.selectStaticColor } });
+    log('Brilho devolvido para', before.luminance);
+  } catch (e) { log('Diagnóstico com erro:', String(e?.message || e)); }
+  log('==== fim ====');
 }
 
 async function connect() {
