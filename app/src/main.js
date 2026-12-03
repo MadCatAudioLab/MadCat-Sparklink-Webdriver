@@ -121,6 +121,9 @@ async function connect() {
     await kb.init(store.dev.id);
     log('Conectado:', store.dev.productName);
     try { store.info = await run('getDevicesInfo', () => kb.getDevicesInfo()); } catch { store.info = {}; }
+    // igual ao site oficial: pergunta logo se o teclado tem LED duplo (em cima/embaixo da tecla).
+    // Sem isso o SDK lê os avisos de luz do teclado (Fn) como liga/desliga simples.
+    try { await run('getDoubleLighting', () => kb.getDoubleLighting()); } catch {}
     await loadConfigs();
     await loadLayout();
     renderShell();
