@@ -36,3 +36,26 @@ Tratados pelo SDK (`hidService.on('inputReport')` → `getSdkEventKey`) e emitid
 - `lightingBase` — Fn de luz. Campo `open`: Close / OpenDown / OpenUp / Open
   (só decodifica certo depois de `getDoubleLighting()`; o SDK guarda isso em `this.lamp`).
 - `lightingPalette`, `lightingCustom` — previstos no SDK, ainda não vistos no MK60.
+
+## Mapa de keycodes (16 bits) — estrutura tipo VIA/QMK
+Lista oficial = `keyboard-map` do site oficial = `app/src/keymap.js` (mesmos códigos). Estrutura deduzida:
+
+| Faixa | Tipo | Formato | Confirmação |
+|---|---|---|---|
+| `0x0000` / `0x0001` | vazio / transparente (△) | — | lista oficial |
+| `0x0004–0x00E7` | tecla HID padrão (usage page 0x07) | código HID | lista oficial (4–115, 224–231) |
+| `0x1000–0x1FFF` | **Combine**: tecla + modificadores | `0x1000 \| mods<<8 \| tecla`, mods: Ctrl=1 Shift=2 Alt=4 Win=8 | código da aba Combine do oficial; ex. Win+D = `0x1807` |
+| `0x2000–0x2FFF` | Consumer (mídia) | `0x2000 \| usage consumer` | ex. `0x2192` calculadora, `0x20E2` mute |
+| `0x4000–0x4FFF` | Mouse | botão/movimento no byte alto | lista oficial |
+| `0x5000–0x5FFF`, `0xC000–0xD7FF` | Gamepad Xbox / genérico | — | lista oficial |
+| `0xF100–0xF103` | camadas Fn0–Fn3 | — | lista oficial |
+| `0xF200–0xF208` | controle (reset, Win/Mac, perfis 1–4) | — | lista oficial (F203/F204 ausentes) |
+| `0xF300–0xF33x` | luz (modo, cor, brilho, velocidade, decorativas) | — | lista oficial |
+| `0xF402–0xF407` | 2.4G / BT / bateria | — | lista oficial |
+| `0xF500–0xF50F` | macros M0–M15 | — | lista oficial |
+
+Códigos fora da lista que **provavelmente** funcionam (testar no MK60):
+- HID padrão não listados: `0x87` (International1 = tecla `/?` do **ABNT2**), `0x88–0x8B`, LANG `0x90–0x91`.
+- Qualquer usage consumer em `0x2000|x` (ex. `0x2221` busca).
+- Combine com mais de um modificador (`0x13xx` = Ctrl+Shift), com qualquer tecla base.
+- Combine não pode ir numa tecla que já tem tecla avançada (erro `isExistAdanceKey` no oficial).
