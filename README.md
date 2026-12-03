@@ -2,7 +2,7 @@
 
 Webdriver para teclados Sparklink (星闪悦动), começando pelo MK60 (Morkblade).
 
-**Abrir:** https://madcataudiolab.github.io/madcat-sparklink-webdriver/
+**Abrir:** https://madcataudiolab.github.io/MadCat-Sparklink-Webdriver/
 (Chrome ou Edge no computador; o WebHID não funciona no Firefox, no Safari nem no celular.)
 
 ## Estrutura
