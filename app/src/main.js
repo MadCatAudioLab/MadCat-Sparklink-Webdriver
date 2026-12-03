@@ -1,88 +1,158 @@
 import XDKeyboardV2 from '@sparklinkplayjoy/sdk-keyboard-v2';
 import { deviceFilters } from './devices.js';
-import { $, h, log } from './ui.js';
-import device from './pages/device.js';
+import { h, log, run } from './ui.js';
+import { icon } from './icons.js';
+import { store, loadLayout, loadConfigs } from './store.js';
+import config from './pages/config.js';
+import performance from './pages/performance.js';
 import lighting from './pages/lighting.js';
+import customKey from './pages/customKey.js';
+import advancedKey from './pages/advancedKey.js';
+import macro from './pages/macro.js';
+import settings from './pages/settings.js';
+import { createMock } from './mock.js';
 
-const soon = (id, title) => ({ id, title, mount: (root) => root.append(h('section', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted' }, 'Em construção.'))) });
-
-const pages = [
-  device,
-  soon('performance', 'Performance'),
-  soon('customKey', 'Teclas'),
-  soon('macro', 'Macro'),
-  lighting,
-  soon('settings', 'Configurações'),
+const VERSION = '0.2.0';
+const NAV = [
+  { page: performance, icon: 'Gauge' },
+  { page: lighting, icon: 'Sparkles' },
+  { page: customKey, icon: 'Keyboard' },
+  { page: advancedKey, icon: 'LayoutGrid' },
+  { page: macro, icon: 'SquareCode' },
+  { page: settings, icon: 'Settings' },
 ];
-
-if (!('hid' in navigator)) {
-  $('nohid').hidden = false;
-  $('connect').disabled = true;
-}
+const ALL = [config, ...NAV.map((n) => n.page)];
 
 // mesma configuração do webdriver oficial: usagePage 0xFFB0, usage 0x01
-const keyboard = new XDKeyboardV2({ configs: deviceFilters, usage: 1, usagePage: [0xffb0] });
-window.keyboard = keyboard; // acesso pelo console (F12) para testes
+const DEMO = new URLSearchParams(location.search).has('demo');
+store.kb = DEMO ? createMock() : new XDKeyboardV2({ configs: deviceFilters, usage: 1, usagePage: [0xffb0] });
+window.keyboard = store.kb; // acesso pelo console (F12) para testes
 
-let current = null;
-let dev = null;
+const app = document.getElementById('app');
+let currentPage = null;
+let unmount = null;
 
-function renderTabs() {
-  $('tabs').replaceChildren(
-    ...pages.map((p) =>
-      h('a', { href: `#${p.id}`, class: 'tab' + (current === p ? ' on' : '') + (dev ? '' : ' disabled') }, p.title),
+// ---------------- tela de conexão ----------------
+function renderConnect(msg) {
+  const hasHid = DEMO || 'hid' in navigator;
+  app.replaceChildren(
+    h('div', { class: 'connect' },
+      h('div', { class: 'brand big' }, 'MadCat', h('span', {}, ' Webdriver')),
+      h('p', { class: 'muted' }, 'Funciona no Chrome e no Edge · Windows, Mac e Linux'),
+      !hasHid ? h('p', { class: 'warn' }, 'Este navegador não suporta WebHID.') : null,
+      msg ? h('p', { class: 'warn' }, msg) : null,
+      h('button', { class: 'big-btn', disabled: !hasHid, onClick: connect }, icon('Usb', 22), 'Conectar'),
+      logBox(),
     ),
   );
 }
 
-async function show(id) {
-  const page = pages.find((p) => p.id === id) || pages[0];
-  current = page;
-  renderTabs();
-  const root = $('page');
-  root.replaceChildren();
-  if (!dev) {
-    root.append(h('section', { class: 'card center' }, h('p', {}, 'Conecte o teclado (cabo USB) e clique em ', h('b', {}, 'Conectar'), '.')));
-    return;
-  }
+function logBox() {
+  return h('details', { class: 'logbox' }, h('summary', {}, 'Log'), h('pre', { id: 'log' }));
+}
+
+async function connect() {
+  const { kb } = store;
   try {
-    await page.mount(root, keyboard, dev);
+    const devices = await kb.getDevices();
+    if (!devices?.length) return log('Nenhum dispositivo selecionado.');
+    store.dev = devices[0];
+    await kb.init(store.dev.id);
+    log('Conectado:', store.dev.productName);
+    try { store.info = await run('getDevicesInfo', () => kb.getDevicesInfo()); } catch { store.info = {}; }
+    await loadConfigs();
+    await loadLayout();
+    renderShell();
+    route();
+  } catch (e) {
+    log('Erro ao conectar:', String(e?.message || e));
+    store.dev = null;
+    renderConnect('Não foi possível conectar. Veja o log.');
+  }
+}
+
+// ---------------- shell (cabeçalho + barra lateral) ----------------
+function renderShell() {
+  const { dev, info } = store;
+  app.replaceChildren(
+    h('header', { class: 'top' },
+      h('div', { class: 'brand' }, 'MadCat', h('span', {}, ' Webdriver')),
+      h('div', { class: 'devinfo' },
+        h('span', {}, 'KEYBOARD SN: ', h('b', { title: info.sn }, String(info.sn ?? '—').slice(0, 13) + '…')),
+        h('span', { class: 'devname' }, dev.productName),
+      ),
+      h('div', { class: 'top-actions' },
+        h('button', { class: 'icon-btn', title: 'Tela cheia', onClick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }, icon('Maximize')),
+        h('button', { class: 'icon-btn', title: 'Desconectar', onClick: disconnect }, icon('Usb')),
+      ),
+    ),
+    h('div', { class: 'body' },
+      h('aside', { class: 'side' },
+        configButton(),
+        h('nav', { class: 'menu' },
+          NAV.map(({ page, icon: ic }) =>
+            h('a', { href: `#${page.id}`, class: 'menu-item', 'data-id': page.id }, icon(ic, 20), h('span', {}, page.title)),
+          ),
+        ),
+        h('div', { class: 'ver' }, `Versão: ${VERSION}`),
+      ),
+      h('main', { id: 'page' }),
+    ),
+    logBox(),
+  );
+}
+
+function configButton() {
+  const cur = store.configs.find((c) => c.key === store.currentConfig);
+  const pop = h('div', { class: 'popover', hidden: true },
+    store.configs.map((c) =>
+      h('div', { class: 'pop-item' + (c.key === store.currentConfig ? ' on' : ''), onClick: () => switchConfig(c.key) },
+        h('span', {}, c.name), h('span', { class: 'radio' }, c.key === store.currentConfig ? icon('Check', 14) : null)),
+    ),
+  );
+  const btn = h('button', { class: 'config-btn', onClick: () => { location.hash = '#config'; } },
+    icon('Keyboard', 20), h('span', {}, cur?.name ?? 'Perfil'), icon('ChevronRight'));
+  btn.addEventListener('mouseenter', () => (pop.hidden = false));
+  const wrap = h('div', { class: 'config-wrap' }, btn, pop);
+  wrap.addEventListener('mouseleave', () => (pop.hidden = true));
+  return wrap;
+}
+
+export async function switchConfig(key) {
+  if (key === store.currentConfig) return;
+  await run('setConfig', () => store.kb.setConfig(key));
+  store.currentConfig = key;
+  log('Perfil:', key);
+  await loadLayout();
+  renderShell();
+  route();
+}
+window.__switchConfig = switchConfig;
+
+async function disconnect() {
+  try { await store.kb.closeDevice(); } catch {}
+  store.dev = null;
+  renderConnect();
+}
+
+// ---------------- rotas ----------------
+async function route() {
+  if (!store.dev) return;
+  const id = location.hash.slice(1) || 'performance';
+  const page = ALL.find((p) => p.id === id) || performance;
+  document.querySelectorAll('.menu-item').forEach((a) => a.classList.toggle('on', a.dataset.id === page.id));
+  unmount?.();
+  unmount = null;
+  currentPage = page;
+  const root = document.getElementById('page');
+  root.replaceChildren();
+  root.className = `page page-${page.id}`;
+  try {
+    unmount = (await page.mount(root, { store, rerender: () => { renderShell(); route(); } })) || null;
   } catch (e) {
     log(`Erro na tela ${page.title}:`, String(e?.message || e));
   }
 }
+window.addEventListener('hashchange', route);
 
-window.addEventListener('hashchange', () => show(location.hash.slice(1)));
-
-function setConnected(on) {
-  $('status').textContent = on ? `Conectado: ${dev.productName}` : 'Desconectado';
-  $('status').className = `status ${on ? 'on' : 'off'}`;
-  $('connect').hidden = on;
-  $('disconnect').hidden = !on;
-}
-
-$('connect').addEventListener('click', async () => {
-  try {
-    const devices = await keyboard.getDevices();
-    if (!devices?.length) return log('Nenhum dispositivo selecionado.');
-    dev = devices[0];
-    log('Dispositivo:', dev.productName);
-    await keyboard.init(dev.id);
-    setConnected(true);
-    show(location.hash.slice(1));
-  } catch (e) {
-    log('Erro ao conectar:', String(e));
-    dev = null;
-    setConnected(false);
-  }
-});
-
-$('disconnect').addEventListener('click', async () => {
-  try { await keyboard.closeDevice(); } catch (e) { log('closeDevice:', String(e)); }
-  dev = null;
-  setConnected(false);
-  show(location.hash.slice(1));
-  log('Desconectado.');
-});
-
-show(location.hash.slice(1));
+renderConnect();

@@ -69,3 +69,30 @@ export const hexToRgb = (hex) => {
   const [R, G, B] = hex.replace('#', '').match(/.{2}/g).map((s) => parseInt(s, 16));
   return { R, G, B };
 };
+
+// controle "− valor +" com range (horizontal ou vertical), como no webdriver oficial
+export function stepper({ label, min, max, step, value, unit = '', vertical = false, onChange }) {
+  const dec = String(step).split('.')[1]?.length || 0;
+  const fmt = (v) => Number(v).toFixed(dec);
+  const rng = h('input', { type: 'range', min, max, step, value, class: vertical ? 'vrange' : '' });
+  const out = h('input', { type: 'number', min, max, step, value: fmt(value), class: 'num' });
+  const send = debounce((v) => onChange(v), 200);
+  const set = (v, fire = true) => {
+    v = Math.min(max, Math.max(min, Math.round(v / step) * step));
+    rng.value = v; out.value = fmt(v);
+    if (fire) send(Number(fmt(v)));
+  };
+  rng.addEventListener('input', () => set(+rng.value));
+  out.addEventListener('change', () => set(+out.value));
+  const minus = h('button', { onClick: () => set(+rng.value - step) }, '−');
+  const plus = h('button', { onClick: () => set(+rng.value + step) }, '+');
+  const wrap = h('div', { class: 'field' + (vertical ? ' vfield' : '') },
+    label ? h('label', {}, label) : null,
+    vertical
+      ? h('div', { class: 'vbox' }, h('div', { class: 'vscale' }, [min, (max - min) / 3 + min, (2 * (max - min)) / 3 + min, max].map((v) => h('span', {}, fmt(v)))), rng)
+      : h('div', { class: 'slider' }, rng),
+    h('div', { class: 'stepper' }, minus, out, unit ? h('span', { class: 'muted' }, unit) : null, plus),
+  );
+  wrap.set = (v) => set(v, false);
+  return wrap;
+}

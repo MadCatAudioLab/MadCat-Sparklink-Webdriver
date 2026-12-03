@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@sparklinkplayjoy/sdk-keyboard-v2": "1.0.30"
+    "@sparklinkplayjoy/sdk-keyboard-v2": "1.0.30",
+    "lucide": "^0.577.0"
   },
   "devDependencies": {
     "vite": "^6.0.0"

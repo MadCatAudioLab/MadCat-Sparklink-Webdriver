@@ -1,0 +1,80 @@
+// desenho do teclado a partir do layout físico informado pelo próprio teclado
+import { h } from './ui.js';
+import { physicalKeys } from './store.js';
+import { keyMap } from './keymap.js';
+
+export const keyName = (code) => (code == null || code < 0 ? '' : keyMap[code]?.n ?? `0x${code.toString(16)}`);
+
+/**
+ * opts:
+ *  label(key) -> texto da tecla
+ *  badge(key) -> texto pequeno no canto (ex.: curso)
+ *  color(key) -> cor de fundo (iluminação)
+ *  selectable: permite seleção múltipla (clique/arrastar)
+ *  onSelect(selectedKeys)
+ *  onClick(key)
+ */
+export function createKeyboard(opts = {}) {
+  const U = opts.unit || 56;
+  const keys = physicalKeys();
+  const W = Math.max(...keys.map((k) => k.x + k.w)), H = Math.max(...keys.map((k) => k.y + k.h));
+  const board = h('div', { class: 'kb', style: { width: `${W * U}px`, height: `${H * U}px` } });
+  const selected = new Set();
+  const els = new Map();
+  let dragging = false;
+
+  const id = (k) => `${k.row}-${k.col}`;
+  const emit = () => opts.onSelect?.(keys.filter((k) => selected.has(id(k))));
+  const toggle = (k, force) => {
+    const i = id(k);
+    const on = force ?? !selected.has(i);
+    on ? selected.add(i) : selected.delete(i);
+    els.get(i).classList.toggle('sel', on);
+  };
+
+  for (const k of keys) {
+    const el = h('div', {
+      class: 'key',
+      style: { left: `${k.x * U}px`, top: `${k.y * U}px`, width: `${k.w * U - 4}px`, height: `${k.h * U - 4}px` },
+    }, h('span', { class: 'lbl' }), h('span', { class: 'badge' }));
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      if (opts.selectable) { dragging = !selected.has(id(k)); toggle(k, dragging); emit(); }
+      opts.onClick?.(k, e);
+    });
+    el.addEventListener('mouseenter', (e) => {
+      if (opts.selectable && e.buttons === 1) { toggle(k, dragging); emit(); }
+      if (e.buttons === 1) opts.onDrag?.(k, e);
+    });
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); opts.onRightClick?.(k); });
+    els.set(id(k), el);
+    board.append(el);
+  }
+
+  const api = {
+    el: h('div', { class: 'kb-wrap' }, board),
+    keys,
+    refresh() {
+      for (const k of keys) {
+        const el = els.get(id(k));
+        el.querySelector('.lbl').textContent = opts.label ? opts.label(k) : '';
+        el.querySelector('.badge').textContent = opts.badge ? opts.badge(k) ?? '' : '';
+        const c = opts.color?.(k);
+        el.style.background = c || '';
+        el.style.color = c ? (lum(c) > 140 ? '#000' : '#fff') : '';
+      }
+    },
+    selected: () => keys.filter((k) => selected.has(id(k))),
+    select(pred) { keys.forEach((k) => toggle(k, !!pred(k))); emit(); },
+    setActive(k) { els.forEach((e) => e.classList.remove('active')); if (k) els.get(id(k))?.classList.add('active'); },
+  };
+  api.refresh();
+  return api;
+}
+
+function lum(hex) {
+  const m = hex.match(/[0-9a-f]{2}/gi);
+  if (!m) return 0;
+  const [r, g, b] = m.map((x) => parseInt(x, 16));
+  return (r * 299 + g * 587 + b * 114) / 1000;
+}

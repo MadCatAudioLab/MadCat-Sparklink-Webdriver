@@ -1,0 +1,62 @@
+// teclado simulado (abrir o site com ?demo) — só para ver a interface sem hardware
+const ROWS60 = [
+  [[41,1],[30,1],[31,1],[32,1],[33,1],[34,1],[35,1],[36,1],[37,1],[38,1],[39,1],[45,1],[46,1],[42,2]],
+  [[43,1.5],[20,1],[26,1],[8,1],[21,1],[23,1],[28,1],[24,1],[12,1],[18,1],[19,1],[47,1],[48,1],[49,1.5]],
+  [[57,1.75],[4,1],[22,1],[7,1],[9,1],[10,1],[11,1],[13,1],[14,1],[15,1],[51,1],[52,1],[40,2.25]],
+  [[225,2.25],[29,1],[27,1],[6,1],[25,1],[5,1],[17,1],[16,1],[54,1],[55,1],[56,1],[229,2.75]],
+  [[224,1.25],[227,1.25],[226,1.25],[44,6.25],[230,1.25],[61697,1.25],[101,1.25],[228,1.25]],
+];
+const W2R = { 1: 1, 1.25: 2, 1.5: 3, 1.75: 4, 2: 5, 2.25: 6, 2.5: 7, 2.75: 8, 6.25: 9 };
+const wait = (v) => new Promise((r) => setTimeout(() => r(structuredClone(v)), 5));
+
+export function createMock() {
+  const styles = [], codes = [];
+  for (let r = 0; r < 6; r++) {
+    const row = ROWS60[r] || [];
+    let x = 0;
+    styles.push(Array.from({ length: 21 }, (_, c) => {
+      const k = row[c];
+      if (!k) return { row: 0, col: 0, ratio: 0, type: 'key' };
+      const s = { row: r, col: x, ratio: W2R[k[1]], type: 'key' };
+      x += k[1];
+      return s;
+    }));
+    codes.push(Array.from({ length: 21 }, (_, c) => row[c]?.[0] ?? 0));
+  }
+  const layers = [codes, codes.map((r) => r.map(() => 1)), codes.map((r) => r.map(() => 1)), codes.map((r) => r.map(() => 1))];
+  const perf = {};
+  const base = { area: 'Keyboard', open: 'Open', mode: 1, luminance: 60, speed: 20, direction: 'Forward', selectStaticColor: 0 };
+  const custom = codes.map((r) => r.map(() => ({ R: 255, G: 255, B: 255, isCustom: false })));
+  const palette = { staticColors: ['#ffffff', '#ff6600', '#ff0000', '#00ff00', '#ffff00', '#0000ff', '#ff00ff', '#ffffff'].map((h) => ({ R: parseInt(h.slice(1, 3), 16), G: parseInt(h.slice(3, 5), 16), B: parseInt(h.slice(5, 7), 16) })) };
+  return {
+    getDevices: async () => [{ id: 'demo', productName: 'Teclado demo (60%)', vendorId: 0x1ca6, productId: 0x1504 }],
+    init: async () => ({}),
+    closeDevice: async () => {},
+    getDevicesInfo: () => wait({ type: 1, subType: 0, boardId: 1376260, appVersion: '2.0.5.0', pcbVersion: '1-0-0-0', sn: '5481880675170515542348' }),
+    getConfigList: () => wait({ total: 4, list: ['Config1', 'Config2', 'Config3', 'Config4'] }),
+    getConfigName: (i) => wait(['ColemakDH', 'Valorant', 'Qwerty', 'Empty'][i]),
+    getConfig: () => wait({ key: 'Config1', value: 0 }),
+    setConfig: (k) => wait({ key: k }),
+    setConfigName: () => wait({}),
+    getKeyLayoutStyle: ({ row }) => wait({ keyLayoutStyle: styles[row] }),
+    getKeyLayout: ({ layer, row }) => wait({ layer, row, keyboardLayout: layers[layer][row] }),
+    setKeyCode: ({ layer, row, col, keycode }) => { layers[layer][row][col] = keycode; return wait({}); },
+    getSystemType: () => wait({ key: 'WIN' }), setSystemType: (k) => wait({ key: k }),
+    GFSRestore: () => wait({}),
+    getRtPrecision: () => wait({ min: 0.01 }),
+    getPerformance: ({ row, col }) => wait((perf[`${row}-${col}`] ||= { mode: 0, normalPress: 1.8, normalRelease: 1.8, rtFirstTouch: 0.5, rtPress: 0.3, rtRelease: 0.3, pressDeadStroke: 0.1, releaseDeadStroke: 0.1, axis: 0, calibrate: 0 })),
+    setPerformance: (p) => { perf[`${p.row}-${p.col}`] = p; return wait(p); },
+    getLightingArea: () => wait({ total: 1, areas: [{ index: 0, count: 20, rows: 6, cols: 21 }] }),
+    getDoubleLighting: () => wait({ doubleLighting: 1 }),
+    getLightingBase: () => wait(base), setLightingBase: (p) => { Object.assign(base, p.data); return wait(base); },
+    getLightingPalette: () => wait(palette), setLightingPalette: (p) => wait(p.data),
+    getLightingColorCorrection: () => wait({ R: 100, G: 100, B: 100 }), setLightingColorCorrection: (p) => wait(p.data),
+    getLightingCustom: () => wait(custom), setLightingCustom: () => wait({}),
+    getMacroSpaceInfo: () => wait({ macroCount: 16, macroNumber: 960 }),
+    getMacroMode: ({ macroId }) => wait({ macroId, mode: 0, valid: false, actNum: 0, repNum: 1 }),
+    getMacroData: () => wait({ macros: [] }), setMacroData: () => wait({}), setMacroMode: () => wait({}),
+    getLightingSleepTime: () => wait(2), setLightingSleepTime: () => wait(0),
+    getRateOfReturnList: () => wait({ total: 4, list: ['R8KHz', 'R4KHz', 'R2KHz', 'R1KHz'] }),
+    getRateOfReturn: () => wait({ key: 'R8KHz' }), setRateOfReturn: () => wait({}),
+  };
+}

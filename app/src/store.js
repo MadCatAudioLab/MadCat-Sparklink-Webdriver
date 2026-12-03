@@ -1,0 +1,80 @@
+// estado compartilhado entre as telas: SDK, dispositivo, layout físico e keycodes
+import { run, log } from './ui.js';
+
+export const ROWS = 6;
+export const COLS = 21;
+
+// código de largura (ratio) enviado pelo teclado -> largura/altura em unidades de tecla
+export const RATIO = {
+  0: { w: 0, h: 0 }, 1: { w: 1, h: 1 }, 2: { w: 1.25, h: 1 }, 3: { w: 1.5, h: 1 }, 4: { w: 1.75, h: 1 },
+  5: { w: 2, h: 1 }, 6: { w: 2.25, h: 1 }, 7: { w: 2.5, h: 1 }, 8: { w: 2.75, h: 1 }, 9: { w: 6.25, h: 1 },
+  10: { w: 1, h: 2 }, 11: { w: 1.5, h: 2 }, 12: { w: 1, h: 1 }, 13: { w: 2, h: 1 }, 14: { w: 1.75, h: 1 },
+};
+
+export const store = {
+  kb: null,
+  dev: null,
+  info: {},
+  styles: [], // [row][col] = { row(y), col(x), ratio, type }
+  layers: {}, // layer -> [row][col] keycode
+  configs: [], // [{ key: 'Config1', name }]
+  currentConfig: null,
+  listeners: new Set(),
+  emit(ev) { for (const f of this.listeners) f(ev); },
+};
+
+export async function loadLayout() {
+  const { kb } = store;
+  const styles = [];
+  for (let r = 0; r < ROWS; r++) {
+    const s = await run('getKeyLayoutStyle', () => kb.getKeyLayoutStyle({ row: r }));
+    styles.push(s.keyLayoutStyle);
+  }
+  store.styles = styles;
+  store.layers = {};
+  await loadLayer(0);
+}
+
+export async function loadLayer(layer) {
+  const { kb } = store;
+  const rows = [];
+  for (let r = 0; r < ROWS; r++) {
+    const res = await run('getKeyLayout', () => kb.getKeyLayout({ layer, row: r }));
+    rows.push(Array.from(res?.keyboardLayout || res || []));
+  }
+  store.layers[layer] = rows;
+  return rows;
+}
+
+// lista de teclas físicas existentes: [{ row, col, x, y, w, h, ratio }]
+export function physicalKeys() {
+  const keys = [];
+  store.styles.forEach((rowStyles, r) => {
+    rowStyles?.forEach((s, c) => {
+      const dim = RATIO[s.ratio];
+      if (!dim || !dim.w) return;
+      keys.push({ row: r, col: c, x: s.col, y: s.row, w: dim.w, h: dim.h, ratio: s.ratio });
+    });
+  });
+  // normaliza para começar em (0,0)
+  const minX = Math.min(...keys.map((k) => k.x)), minY = Math.min(...keys.map((k) => k.y));
+  keys.forEach((k) => { k.x -= minX; k.y -= minY; });
+  return keys;
+}
+
+export async function loadConfigs() {
+  const { kb } = store;
+  try {
+    const { list } = await run('getConfigList', () => kb.getConfigList());
+    const configs = [];
+    for (let i = 0; i < list.length; i++) {
+      let name = list[i];
+      try { name = (await run('getConfigName', () => kb.getConfigName(i))) || name; } catch {}
+      configs.push({ key: list[i], name: String(name).replace(/\0/g, '').trim() || list[i] });
+    }
+    store.configs = configs;
+    store.currentConfig = (await run('getConfig', () => kb.getConfig())).key;
+  } catch (e) {
+    log('Perfis indisponíveis:', String(e));
+  }
+}

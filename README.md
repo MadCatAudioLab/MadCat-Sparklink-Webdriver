@@ -6,7 +6,7 @@ Webdriver para teclados Sparklink (星闪悦动), começando pelo MK60 (Morkblad
 (Chrome ou Edge no computador; o WebHID não funciona no Firefox, no Safari nem no celular.)
 
 ## Estrutura
-- `app/` — o webdriver (Vite + JS puro + SDK oficial `@sparklinkplayjoy/sdk-keyboard-v2` via npm).
+- `app/` — o webdriver (Vite + JS puro + SDK oficial `@sparklinkplayjoy/sdk-keyboard-v2` via npm). Abra com `?demo` para ver a interface com um teclado simulado.
   - `src/main.js` — lógica da página
   - `src/devices.js` — VID/PID aceitos (os mesmos do webdriver oficial; usagePage 0xFFB0, usage 0x01)
 - `referencia/vendor/` — pacotes npm oficiais (@sparklinkplayjoy/*, licença MIT) como publicados
