@@ -1,0 +1,71 @@
+// utilitários de interface compartilhados pelas telas
+export const $ = (id) => document.getElementById(id);
+
+export function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+
+export function log(...a) {
+  const line = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
+  const el = $('log');
+  el.textContent += `[${new Date().toLocaleTimeString()}] ${line}\n`;
+  el.scrollTop = el.scrollHeight;
+  console.log(...a);
+}
+
+export function debounce(fn, ms) {
+  let t;
+  return (...a) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  };
+}
+
+// fila: garante que só um comando HID roda por vez
+let chain = Promise.resolve();
+export function run(label, fn) {
+  const p = chain.then(fn).catch((e) => {
+    log(`${label} falhou:`, String(e?.message || e));
+    throw e;
+  });
+  chain = p.catch(() => {});
+  return p;
+}
+
+// slider + número sincronizados
+export function slider({ label, min = 0, max = 100, value = 0, onChange }) {
+  const num = h('input', { type: 'number', min, max, value, class: 'num' });
+  const rng = h('input', { type: 'range', min, max, value });
+  const send = debounce((v) => onChange(v), 80);
+  rng.addEventListener('input', () => { num.value = rng.value; send(+rng.value); });
+  num.addEventListener('change', () => {
+    const v = Math.max(min, Math.min(max, +num.value || 0));
+    num.value = rng.value = v; send(v);
+  });
+  const wrap = h('div', { class: 'field' }, h('label', {}, label), h('div', { class: 'slider' }, rng, num));
+  wrap.set = (v) => { num.value = rng.value = v; };
+  return wrap;
+}
+
+export function toggle({ label, value = false, onChange }) {
+  const cb = h('input', { type: 'checkbox', checked: value, onChange: () => onChange(cb.checked) });
+  const wrap = h('label', { class: 'toggle' }, cb, h('span', { class: 'track' }), label);
+  wrap.set = (v) => { cb.checked = v; };
+  return wrap;
+}
+
+export const rgbToHex = ({ R, G, B }) => '#' + [R, G, B].map((n) => n.toString(16).padStart(2, '0')).join('');
+export const hexToRgb = (hex) => {
+  const [R, G, B] = hex.replace('#', '').match(/.{2}/g).map((s) => parseInt(s, 16));
+  return { R, G, B };
+};

@@ -1,13 +1,19 @@
 import XDKeyboardV2 from '@sparklinkplayjoy/sdk-keyboard-v2';
 import { deviceFilters } from './devices.js';
+import { $, h, log } from './ui.js';
+import device from './pages/device.js';
+import lighting from './pages/lighting.js';
 
-const $ = (id) => document.getElementById(id);
-const log = (...a) => {
-  const line = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
-  $('log').textContent += `[${new Date().toLocaleTimeString()}] ${line}\n`;
-  $('log').scrollTop = $('log').scrollHeight;
-  console.log(...a);
-};
+const soon = (id, title) => ({ id, title, mount: (root) => root.append(h('section', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted' }, 'Em construção.'))) });
+
+const pages = [
+  device,
+  soon('performance', 'Performance'),
+  soon('customKey', 'Teclas'),
+  soon('macro', 'Macro'),
+  lighting,
+  soon('settings', 'Configurações'),
+];
 
 if (!('hid' in navigator)) {
   $('nohid').hidden = false;
@@ -18,52 +24,65 @@ if (!('hid' in navigator)) {
 const keyboard = new XDKeyboardV2({ configs: deviceFilters, usage: 1, usagePage: [0xffb0] });
 window.keyboard = keyboard; // acesso pelo console (F12) para testes
 
-function setConnected(on, name = '') {
-  $('status').textContent = on ? `Conectado: ${name}` : 'Desconectado';
-  $('status').className = `status ${on ? 'on' : 'off'}`;
-  $('connect').disabled = on;
-  $('disconnect').disabled = !on;
-  if (!on) $('info').hidden = true;
+let current = null;
+let dev = null;
+
+function renderTabs() {
+  $('tabs').replaceChildren(
+    ...pages.map((p) =>
+      h('a', { href: `#${p.id}`, class: 'tab' + (current === p ? ' on' : '') + (dev ? '' : ' disabled') }, p.title),
+    ),
+  );
 }
 
-function showInfo(obj) {
-  const dl = $('infoList');
-  dl.innerHTML = '';
-  for (const [k, v] of Object.entries(obj)) {
-    const dt = document.createElement('dt');
-    dt.textContent = k;
-    const dd = document.createElement('dd');
-    dd.textContent = typeof v === 'object' ? JSON.stringify(v) : String(v);
-    dl.append(dt, dd);
+async function show(id) {
+  const page = pages.find((p) => p.id === id) || pages[0];
+  current = page;
+  renderTabs();
+  const root = $('page');
+  root.replaceChildren();
+  if (!dev) {
+    root.append(h('section', { class: 'card center' }, h('p', {}, 'Conecte o teclado (cabo USB) e clique em ', h('b', {}, 'Conectar'), '.')));
+    return;
   }
-  $('info').hidden = false;
+  try {
+    await page.mount(root, keyboard, dev);
+  } catch (e) {
+    log(`Erro na tela ${page.title}:`, String(e?.message || e));
+  }
 }
 
-const hex = (n) => '0x' + Number(n).toString(16).toUpperCase().padStart(4, '0');
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+function setConnected(on) {
+  $('status').textContent = on ? `Conectado: ${dev.productName}` : 'Desconectado';
+  $('status').className = `status ${on ? 'on' : 'off'}`;
+  $('connect').hidden = on;
+  $('disconnect').hidden = !on;
+}
 
 $('connect').addEventListener('click', async () => {
   try {
     const devices = await keyboard.getDevices();
     if (!devices?.length) return log('Nenhum dispositivo selecionado.');
-    const dev = devices[0];
-    log('Dispositivo:', dev.productName, hex(dev.vendorId), hex(dev.productId));
+    dev = devices[0];
+    log('Dispositivo:', dev.productName);
     await keyboard.init(dev.id);
-    setConnected(true, dev.productName);
-
-    const info = { Nome: dev.productName, VID: hex(dev.vendorId), PID: hex(dev.productId) };
-    try { Object.assign(info, { Protocolo: await keyboard.getProtocolVersion() }); } catch (e) { log('getProtocolVersion falhou:', String(e)); }
-    try { Object.assign(info, await keyboard.getDevicesInfo()); } catch (e) { log('getDevicesInfo falhou:', String(e)); }
-    try { info['Taxa de polling'] = (await keyboard.getRateOfReturn())?.key; } catch (e) { log('getRateOfReturn falhou:', String(e)); }
-    showInfo(info);
-    log('Informações lidas.');
+    setConnected(true);
+    show(location.hash.slice(1));
   } catch (e) {
     log('Erro ao conectar:', String(e));
+    dev = null;
     setConnected(false);
   }
 });
 
 $('disconnect').addEventListener('click', async () => {
   try { await keyboard.closeDevice(); } catch (e) { log('closeDevice:', String(e)); }
+  dev = null;
   setConnected(false);
+  show(location.hash.slice(1));
   log('Desconectado.');
 });
+
+show(location.hash.slice(1));

@@ -4,29 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MadCat Sparklink Webdriver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <header>
       <h1>MadCat Sparklink Webdriver</h1>
-      <span id="status" class="status off">Desconectado</span>
+      <nav id="tabs"></nav>
+      <div class="hdr-right">
+        <span id="status" class="status off">Desconectado</span>
+        <button id="connect">Conectar</button>
+        <button id="disconnect" class="secondary" hidden>Desconectar</button>
+      </div>
     </header>
     <main>
-      <p id="nohid" class="warn" hidden>
-        Este navegador não suporta WebHID. Use Chrome ou Edge no computador.
-      </p>
-      <div class="actions">
-        <button id="connect">Conectar teclado</button>
-        <button id="disconnect" disabled>Desconectar</button>
-      </div>
-      <section id="info" hidden>
-        <h2>Dispositivo</h2>
-        <dl id="infoList"></dl>
-      </section>
-      <section>
-        <h2>Log</h2>
+      <p id="nohid" class="warn" hidden>Este navegador não suporta WebHID. Use Chrome ou Edge no computador.</p>
+      <div id="page"></div>
+      <details class="logbox">
+        <summary>Log</summary>
         <pre id="log"></pre>
-      </section>
+      </details>
     </main>
     <script type="module" src="./src/main.js"></script>
   </body>
