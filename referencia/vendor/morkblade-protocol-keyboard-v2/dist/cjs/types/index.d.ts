@@ -1,0 +1,23 @@
+import { DeviceController } from './src/controller/device';
+import { GlobalSettingController } from './src/controller/globalSetting';
+import { HigherKeyController } from './src/controller/higherKey';
+import { KeyController } from './src/controller/key';
+import { LightingController } from './src/controller/lighting';
+import { MacroController } from './src/controller/macro';
+import { PerformanceController } from './src/controller/performance';
+import { SystemController } from './src/controller/system';
+import { ThreeModeController } from './src/controller/threeMode';
+declare const keyboardProtocol: {
+    deviceProtocol: DeviceController;
+    keyProtocol: KeyController;
+    performanceProtocol: PerformanceController;
+    lightingProtocol: LightingController;
+    globalSettingProtocol: GlobalSettingController;
+    higherKeyProtocol: HigherKeyController;
+    macroProtocol: MacroController;
+    systemProtocol: SystemController;
+    threeModeProtocol: ThreeModeController;
+};
+export * as constantsByte from './src/constants/byte';
+export * from './src/types/index';
+export default keyboardProtocol;

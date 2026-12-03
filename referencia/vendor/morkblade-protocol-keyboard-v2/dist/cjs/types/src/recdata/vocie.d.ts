@@ -1,0 +1,23 @@
+import { REPORT_DATA_TYPE } from '../types/index';
+import { IKeyVoiceResponse, IReadVoiceFileResponse, IReadVoiceInfoResponse, ISendVoiceFileResponse, IStartReadVoiceFileResponse, IStopReadVoiceFileResponse, IVoicePlayResponse, IVoiceSpaceManagementResponse, IVoiceUpdateResponse, IWriteKeyVoiceResponse, VoiceInfo } from '../types/interface';
+export declare const voiceFlowRecData: (data: REPORT_DATA_TYPE) => boolean;
+export declare const getVoiceParamsRecData: (data: REPORT_DATA_TYPE) => VoiceInfo;
+export declare const getTrumpetListAndPositionRecData: (data: REPORT_DATA_TYPE) => {
+    row1: number;
+    row2: number;
+    col1: number;
+    col2: number;
+};
+export declare const getStartVoiceUpdateRecData: (data: REPORT_DATA_TYPE) => IVoiceUpdateResponse;
+export declare const getSendVoiceFileRecData: (data: REPORT_DATA_TYPE) => ISendVoiceFileResponse;
+export declare const getStopVoiceUpdateRecData: (data: REPORT_DATA_TYPE) => IVoiceUpdateResponse;
+export declare const getReadVoiceInfoRecData: (data: REPORT_DATA_TYPE) => IReadVoiceInfoResponse;
+export declare const getReadVoiceFileRecData: (data: REPORT_DATA_TYPE) => IReadVoiceFileResponse;
+export declare const getStartReadVoiceFileRecData: (data: REPORT_DATA_TYPE) => IStartReadVoiceFileResponse;
+export declare const getStopReadVoiceFileRecData: (data: REPORT_DATA_TYPE) => IStopReadVoiceFileResponse;
+export declare const getPlayVoiceRealTimeRecData: (data: REPORT_DATA_TYPE) => IVoicePlayResponse;
+export declare const getPlayVoiceRecData: (data: REPORT_DATA_TYPE) => IVoicePlayResponse;
+export declare const getVoiceSpaceManagementRecData: (data: REPORT_DATA_TYPE) => IVoiceSpaceManagementResponse;
+export declare const getKeyVoiceRecData: (data: REPORT_DATA_TYPE) => IKeyVoiceResponse;
+export declare const getKeyVoiceByPositionRecData: (data: REPORT_DATA_TYPE) => IKeyVoiceResponse;
+export declare const getWriteKeyVoiceRecData: (data: REPORT_DATA_TYPE) => IWriteKeyVoiceResponse;

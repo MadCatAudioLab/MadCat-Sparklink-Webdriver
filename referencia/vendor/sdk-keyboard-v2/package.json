@@ -1,0 +1,39 @@
+{
+  "name": "@sparklinkplayjoy/sdk-keyboard-v2",
+  "version": "1.0.30",
+  "description": "",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    "import": "./dist/esm/index.js",
+    "require": "./dist/cjs/index.js"
+  },
+  "keywords": [],
+  "files": [
+    "dist"
+  ],
+  "author": "@sparklinkplayjoy",
+  "license": "MIT",
+  "dependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "@types/pako": "^2.0.3",
+    "crypto-js": "^4.2.0",
+    "pako": "^2.1.0",
+    "@sparklinkplayjoy/protocol-keyboard-v2": "1.0.24",
+    "@sparklinkplayjoy/hid": "1.0.16"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sparklinkplayjoy/keyboard-docs.git"
+  },
+  "homepage": "https://sparklinkplayjoy.github.io/keyboard-docs/",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "buildV2": "rollup -c"
+  }
+}

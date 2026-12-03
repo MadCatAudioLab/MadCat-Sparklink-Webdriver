@@ -1,0 +1,31 @@
+import { DeviceBase } from '../device/index';
+import { DksLayoutType, IDB, TouchModeType } from '../types/type';
+export declare class PerformanceController {
+    private deviceBase;
+    constructor(deviceBase: DeviceBase);
+    getGlobalTouchTravel(): Promise<any>;
+    setDB(param: IDB): Promise<any>;
+    getPerformanceMode(key: number): Promise<any>;
+    setPerformanceMode(key: number, mode: TouchModeType, advancedKeyMode: number): Promise<any>;
+    getDksTravel(key: number, dksLayout?: DksLayoutType): Promise<any>;
+    setDksTravel(key: number, value: number, dksLayout?: DksLayoutType): Promise<any>;
+    getDbTravel(key: number, dbLayout?: DksLayoutType): Promise<any>;
+    setDbTravel(key: number, value: number, dbLayout?: DksLayoutType): Promise<any>;
+    getRtTravel(key: number): Promise<any>;
+    setRtPressTravel(key: number, value: number): Promise<any>;
+    setRtReleaseTravel(key: number, value: number): Promise<any>;
+    getSingleTravel(key: number, decimal?: number): Promise<any>;
+    setSingleTravel(key: number, value: number, decimal?: number): Promise<any>;
+    getDpDr(key: number): Promise<any>;
+    setDp(key: number, value: number): Promise<any>;
+    setDr(key: number, value: number): Promise<any>;
+    getAxis(key: number): Promise<any>;
+    setAxis(key: number, value: number): Promise<any>;
+    getRm6X21Travel03(): Promise<number[][]>;
+    getRm6X21Travel021(): Promise<number[][]>;
+    getRm6X21Travel022(): Promise<number[][]>;
+    getRm6X21Travel061(): Promise<number[][]>;
+    getRm6X21Travel062(): Promise<number[][]>;
+    getRm6X21Travel(): Promise<any>;
+    getRm6X21Calibration(): Promise<any>;
+}

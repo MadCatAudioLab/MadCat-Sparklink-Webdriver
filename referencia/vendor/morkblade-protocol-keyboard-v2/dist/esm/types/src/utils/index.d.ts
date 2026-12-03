@@ -1,0 +1,32 @@
+export declare const bitReadWrite: (value?: boolean) => number;
+export declare const getLightBitmap: (lightSwitch: boolean, reverseEffect: boolean, superResponse: boolean) => number;
+export declare const getSomeBits: (num?: number, bit?: number) => number[];
+export declare const lowByte: (value: number) => number;
+export declare const highByte: (value: number) => number;
+export declare const highByte16: (value: number) => number;
+export declare const highByte24: (value: number) => number;
+export declare const computeHighLowByte: (value: number) => number[];
+export declare const u8ToU16: (low: number, high: number) => number;
+export declare const calcDoubleLowToSingleHigh: (doubleLow: Uint8Array) => Uint16Array;
+export declare const calcSingleHightoDoubleLow: (singleHight: Uint16Array) => Uint8Array;
+export declare const createProtocol: (data: number[]) => Uint8Array;
+export declare const getKeyByValue: <T extends object, K extends keyof T>(obj: T, value: T[K]) => K | undefined;
+export declare const getEnumValueByKey: <T extends object, K extends keyof T>(enumType: T, key: K) => T[K] | undefined;
+export declare const keycodeToLayout: (keycdoes: Uint16Array) => number[];
+export declare const keycodeToLayoutStyle: (keyStyle: Uint8Array) => {
+    row: number;
+    col: number;
+    ratio: number;
+}[];
+export declare const splitUint32ToUint8: (value: number) => number[];
+export declare const splitUint8ToUint32LittleEndian: (value: number) => number[];
+export declare const combineUint8ToUint32: (a: number, b: number, c: number, d: number) => number;
+export declare const splitUint24ToUint8: (value: number) => number[];
+export declare const combineUint8ToUint24: (a: number, b: number, c: number) => number;
+export declare const convertTwoBytesToThreeSegments: (data: Uint8Array) => Uint8Array;
+export declare const buildMacroAction: (status: number, delay: number, keyCode: number) => number[];
+export declare const decodeMacroBytesArrayLE: (bytes: number[]) => {
+    status: number;
+    delay: number;
+    keyCode: number;
+};

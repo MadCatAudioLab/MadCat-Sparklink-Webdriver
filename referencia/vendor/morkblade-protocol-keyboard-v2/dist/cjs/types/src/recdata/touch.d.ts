@@ -1,0 +1,12 @@
+import { REPORT_DATA_TYPE } from '../types/index';
+import { IHapticFunctionResponse, IHapticListAndPosition, IHapticLocalSwitchResponse, IHapticParams, IHapticRealTimeResponse, IHapticRuntimeStatusResponse, ISendHapticDataResponse, IStartHapticUpdateResponse, IStopHapticUpdateResponse } from '../types/interface';
+export declare const touchFlowRecData: (data: REPORT_DATA_TYPE) => boolean;
+export declare const getHapticParamsRecData: (data: REPORT_DATA_TYPE) => IHapticParams;
+export declare const getHapticListAndPositionRecData: (data: REPORT_DATA_TYPE) => IHapticListAndPosition;
+export declare const getStartHapticUpdateRecData: (data: REPORT_DATA_TYPE) => IStartHapticUpdateResponse;
+export declare const getSendHapticDataRecData: (data: REPORT_DATA_TYPE) => ISendHapticDataResponse;
+export declare const getStopHapticUpdateRecData: (data: REPORT_DATA_TYPE) => IStopHapticUpdateResponse;
+export declare const getHapticRealTimeRecData: (data: REPORT_DATA_TYPE) => IHapticRealTimeResponse;
+export declare const getHapticFunctionRecData: (data: REPORT_DATA_TYPE) => IHapticFunctionResponse;
+export declare const getHapticRuntimeStatusRecData: (data: REPORT_DATA_TYPE) => IHapticRuntimeStatusResponse;
+export declare const getLocalHapticSwitchRecData: (data: REPORT_DATA_TYPE) => IHapticLocalSwitchResponse;

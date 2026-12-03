@@ -1,0 +1,17 @@
+import { Protocol, VoiceType } from '../constants/byte';
+import { IPlayVoice, IPlayVoiceRealTime, IReadKeyVoice, IReadKeyVoiceByPosition, IReadVoiceFile, IReadVoiceInfo, ISendVoiceFile, IStartReadVoiceFile, IStartVoiceUpdate, IStopVoiceUpdate, IVoiceSpaceManagement, IWriteKeyVoice } from '../types/interface';
+export declare const getVoiceParamsDataPack: () => number[];
+export declare const getTrumpetListAndPositionDataPack: () => number[];
+export declare const startVoiceUpdateDataPack: (param: IStartVoiceUpdate) => number[];
+export declare const sendVoiceFileDataPack: (param: ISendVoiceFile) => number[];
+export declare const stopVoiceUpdateDataPack: (param: IStopVoiceUpdate) => number[];
+export declare const readVoiceInfoDataPack: (param: IReadVoiceInfo) => number[];
+export declare const startReadVoiceFileDataPack: (param: IStartReadVoiceFile) => number[];
+export declare const readVoiceFileDataPack: (param: IReadVoiceFile) => number[];
+export declare const stopReadVoiceFileDataPack: () => (Protocol | VoiceType)[];
+export declare const playVoiceRealTimeDataPack: (param: IPlayVoiceRealTime) => number[];
+export declare const playVoiceDataPack: (param: IPlayVoice) => number[];
+export declare const voiceSpaceManagementDataPack: (param: IVoiceSpaceManagement) => number[];
+export declare const writeKeyVoiceDataPack: (param: IWriteKeyVoice) => number[];
+export declare const readKeyVoiceDataPack: (param: IReadKeyVoice) => number[];
+export declare const readKeyVoiceByPositionDataPack: (param: IReadKeyVoiceByPosition) => number[];

@@ -1,0 +1,39 @@
+{
+  "name": "@sparklinkplayjoy/morkblade-sdk-keyboard",
+  "version": "1.0.7",
+  "description": "",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    "import": "./dist/esm/index.js",
+    "require": "./dist/cjs/index.js"
+  },
+  "keywords": [],
+  "files": [
+    "dist"
+  ],
+  "author": "@sparklinkplayjoy",
+  "license": "MIT",
+  "dependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "crypto-js": "^4.2.0",
+    "decimal.js": "^10.5.0",
+    "@sparklinkplayjoy/morkblade-hid": "1.0.2",
+    "@sparklinkplayjoy/morkblade-protocol-keyboard-v2": "1.0.6",
+    "@sparklinkplayjoy/morkblade-protocol-keyboard": "1.0.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sparklinkplayjoy/keyboard-docs.git"
+  },
+  "homepage": "https://sparklinkplayjoy.github.io/keyboard-docs/",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "rollup -c"
+  }
+}

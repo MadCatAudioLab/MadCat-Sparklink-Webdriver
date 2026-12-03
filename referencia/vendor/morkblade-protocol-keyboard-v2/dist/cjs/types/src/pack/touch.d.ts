@@ -1,0 +1,10 @@
+import { IHapticFunction, IHapticRealTime, ISendHapticData, IStartHapticUpdate, IStopHapticUpdate } from '../types/interface';
+export declare const getHapticParamsDataPack: () => number[];
+export declare const getHapticListAndPositionDataPack: () => number[];
+export declare const startHapticUpdateDataPack: (param: IStartHapticUpdate) => number[];
+export declare const sendHapticDataPack: (param: ISendHapticData) => number[];
+export declare const stopHapticUpdateDataPack: (param: IStopHapticUpdate) => number[];
+export declare const hapticRealTimeDataPack: (param: IHapticRealTime) => number[];
+export declare const hapticFunctionDataPack: (param: IHapticFunction) => number[];
+export declare const getHapticRuntimeStatusDataPack: () => number[];
+export declare const setLocalHapticSwitchDataPack: () => number[];

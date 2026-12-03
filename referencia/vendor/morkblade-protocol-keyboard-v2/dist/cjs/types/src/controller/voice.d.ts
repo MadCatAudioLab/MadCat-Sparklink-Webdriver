@@ -1,0 +1,40 @@
+import { REPORT_DATA_TYPE } from '../types/index';
+import { IPlayVoice, IPlayVoiceRealTime, IReadKeyVoice, IReadKeyVoiceByPosition, IReadVoiceFile, IReadVoiceInfo, ISendVoiceFile, IStartReadVoiceFile, IStartVoiceUpdate, IStopVoiceUpdate, IVoiceSpaceManagement, IWriteKeyVoice } from '../types/interface';
+export declare class VoiceController {
+    voiceFlow(data: REPORT_DATA_TYPE): boolean;
+    getVoiceParams(): Uint8Array;
+    getVoiceParamsData(data: REPORT_DATA_TYPE): import("../types/interface").VoiceInfo;
+    getTrumpetListAndPosition(): Uint8Array;
+    getTrumpetListAndPositionData(data: REPORT_DATA_TYPE): {
+        row1: number;
+        row2: number;
+        col1: number;
+        col2: number;
+    };
+    startVoiceUpdate(param: IStartVoiceUpdate): Uint8Array;
+    getStartVoiceUpdateData(data: REPORT_DATA_TYPE): import("../types/interface").IVoiceUpdateResponse;
+    sendVoiceFile(param: ISendVoiceFile): Uint8Array;
+    getSendVoiceFileData(data: REPORT_DATA_TYPE): import("../types/interface").ISendVoiceFileResponse;
+    stopVoiceUpdate(param: IStopVoiceUpdate): Uint8Array;
+    getStopVoiceUpdateData(data: REPORT_DATA_TYPE): import("../types/interface").IVoiceUpdateResponse;
+    readVoiceInfo(param: IReadVoiceInfo): Uint8Array;
+    getReadVoiceInfoData(data: REPORT_DATA_TYPE): import("../types/interface").IReadVoiceInfoResponse;
+    startReadVoiceFile(param: IStartReadVoiceFile): Uint8Array;
+    readVoiceFile(param: IReadVoiceFile): Uint8Array;
+    stopReadVoiceFile(): Uint8Array;
+    getStartReadVoiceFileData(data: REPORT_DATA_TYPE): import("../types/interface").IStartReadVoiceFileResponse;
+    getReadVoiceFileData(data: REPORT_DATA_TYPE): import("../types/interface").IReadVoiceFileResponse;
+    getStopReadVoiceFileData(data: REPORT_DATA_TYPE): import("../types/interface").IStopReadVoiceFileResponse;
+    playVoiceRealTime(param: IPlayVoiceRealTime): Uint8Array;
+    playVoice(param: IPlayVoice): Uint8Array;
+    voiceSpaceManagement(param: IVoiceSpaceManagement): Uint8Array;
+    writeKeyVoice(param: IWriteKeyVoice): Uint8Array;
+    getWriteKeyVoiceData(data: REPORT_DATA_TYPE): import("../types/interface").IWriteKeyVoiceResponse;
+    readKeyVoice(param: IReadKeyVoice): Uint8Array;
+    readKeyVoiceByPosition(param: IReadKeyVoiceByPosition): Uint8Array;
+    getPlayVoiceRealTimeData(data: REPORT_DATA_TYPE): import("../types/interface").IVoicePlayResponse;
+    getPlayVoiceData(data: REPORT_DATA_TYPE): import("../types/interface").IVoicePlayResponse;
+    getVoiceSpaceManagementData(data: REPORT_DATA_TYPE): import("../types/interface").IVoiceSpaceManagementResponse;
+    getKeyVoiceData(data: REPORT_DATA_TYPE): import("../types/interface").IKeyVoiceResponse;
+    getKeyVoiceByPositionData(data: REPORT_DATA_TYPE): import("../types/interface").IKeyVoiceResponse;
+}

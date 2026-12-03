@@ -1,0 +1,11 @@
+import { RWType } from '../types/index';
+import { HigherKeyParams, HigherKeySOCD } from '../types/interface';
+export declare const higherKeyNoneDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyDKSDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyMPTDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyMTDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyTGLDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyENDDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeySOCDDataPack: (rwType: RWType, params: HigherKeyParams | HigherKeySOCD) => number[] | number[][];
+export declare const higherKeyRSDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
+export declare const higherKeyDataPack: (rwType: RWType, params: HigherKeyParams) => number[];
